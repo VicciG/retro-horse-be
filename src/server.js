@@ -184,9 +184,27 @@ const createRetroServer = ({
     throw new Error("A fetch implementation is required");
   }
 
+  const corsHeaders = webBaseUrl
+    ? {
+        "access-control-allow-headers": "authorization, content-type",
+        "access-control-allow-methods": "GET, POST, OPTIONS",
+        "access-control-allow-origin": new URL(webBaseUrl).origin,
+      }
+    : {};
+
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url, "http://localhost");
+
+      for (const [name, value] of Object.entries(corsHeaders)) {
+        response.setHeader(name, value);
+      }
+
+      if (request.method === "OPTIONS") {
+        response.writeHead(204);
+        response.end();
+        return;
+      }
 
       if (request.headers.authorization !== `Bearer ${apiToken}`) {
         sendJson(response, 401, {
