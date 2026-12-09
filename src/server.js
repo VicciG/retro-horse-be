@@ -88,7 +88,7 @@ const decodePathValue = (value) => {
 
 const parseRetroRoute = (pathname) => {
   const match = pathname.match(
-    /^\/retros\/([^/]+)(?:\/(cards|session|export|export-failure))?$/,
+    /^\/retros\/([^/]+)(?:\/(cards|session|counter|export|export-failure))?$/,
   );
   if (!match) {
     return undefined;
@@ -234,6 +234,11 @@ const createRetroServer = ({
         return;
       }
 
+      if (request.method === "GET" && route.operation === "counter") {
+        sendJson(response, 200, store.getCounter(route.retroId));
+        return;
+      }
+
       if (request.method !== "POST") {
         sendJson(response, 404, {
           error: "not_found",
@@ -243,6 +248,11 @@ const createRetroServer = ({
       }
 
       const body = await readRequestBody(request);
+
+      if (route.operation === "counter") {
+        sendJson(response, 200, store.incrementCounter(route.retroId));
+        return;
+      }
 
       if (route.operation === "cards") {
         const card = validateCard(body);
