@@ -1,0 +1,20 @@
+{
+  "name": "retrobot-backend",
+  "version": "1.0.0",
+  "description": "Backend API for RetroBot retrospectives",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/index.js",
+    "lint": "biome check .",
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "test": "node --test 'tests/**/*.spec.js'"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9"
+  }
+}

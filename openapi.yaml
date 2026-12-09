@@ -1,0 +1,319 @@
+openapi: 3.0.3
+info:
+  title: RetroBot Backend API
+  version: 1.0.0
+  description: API used by RetroBot and its retrospective web application.
+servers:
+  - url: https://your-retro-backend.example.com
+security:
+  - bearerAuth: []
+paths:
+  /retros:
+    post:
+      operationId: createRetro
+      summary: Create a retrospective
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRetroRequest"
+      responses:
+        "201":
+          description: Retrospective created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedResource"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+  /retros/{retroId}/cards:
+    post:
+      operationId: submitCard
+      summary: Submit an anonymous retrospective card
+      parameters:
+        - $ref: "#/components/parameters/RetroId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitCardRequest"
+      responses:
+        "201":
+          description: Card created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedResource"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /retros/{retroId}/session:
+    post:
+      operationId: createSession
+      summary: Create a web application session
+      parameters:
+        - $ref: "#/components/parameters/RetroId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSessionRequest"
+      responses:
+        "201":
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /retros/{retroId}/export:
+    get:
+      operationId: getExportData
+      summary: Get the data required for a Slack export
+      parameters:
+        - $ref: "#/components/parameters/RetroId"
+      responses:
+        "200":
+          description: Export data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExportData"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      operationId: triggerSlackExport
+      summary: Ask the Slack app to export a retrospective
+      parameters:
+        - $ref: "#/components/parameters/RetroId"
+      responses:
+        "200":
+          description: Slack export result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExportResult"
+        "502":
+          $ref: "#/components/responses/IntegrationFailed"
+  /retros/{retroId}/export-failure:
+    post:
+      operationId: recordExportFailure
+      summary: Record a failed Slack Canvas export
+      parameters:
+        - $ref: "#/components/parameters/RetroId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExportFailureRequest"
+      responses:
+        "201":
+          description: Failure recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExportResult"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    RetroId:
+      name: retroId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    InvalidRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    IntegrationFailed:
+      description: Slack integration failed
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    CreateRetroRequest:
+      type: object
+      required:
+        - teamId
+        - channelId
+        - canvasId
+        - date
+        - style
+        - theme
+        - createdBy
+      properties:
+        teamId:
+          type: string
+        channelId:
+          type: string
+        canvasId:
+          type: string
+        date:
+          type: string
+          format: date
+        style:
+          type: string
+        theme:
+          type: string
+        createdBy:
+          type: string
+    SubmitCardRequest:
+      type: object
+      required:
+        - category
+        - text
+        - submittedBy
+        - anonymous
+      properties:
+        category:
+          type: string
+        text:
+          type: string
+        submittedBy:
+          type: string
+        anonymous:
+          type: boolean
+          enum:
+            - true
+    CreateSessionRequest:
+      type: object
+      required:
+        - channelId
+        - userId
+      properties:
+        channelId:
+          type: string
+        userId:
+          type: string
+    ExportFailureRequest:
+      type: object
+      required:
+        - reason
+        - filename
+      properties:
+        reason:
+          type: string
+        filename:
+          type: string
+    CreatedResource:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+    Session:
+      type: object
+      required:
+        - url
+        - date
+      properties:
+        url:
+          type: string
+          format: uri
+        date:
+          type: string
+          format: date
+    ExportData:
+      type: object
+      required:
+        - retro
+        - cards
+        - actions
+      properties:
+        retro:
+          $ref: "#/components/schemas/RetroExport"
+        cards:
+          type: array
+          items:
+            $ref: "#/components/schemas/Card"
+        actions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Action"
+    RetroExport:
+      type: object
+      required:
+        - id
+        - canvasId
+        - channelId
+        - date
+        - theme
+        - style
+      properties:
+        id:
+          type: string
+        canvasId:
+          type: string
+        channelId:
+          type: string
+        date:
+          type: string
+          format: date
+        theme:
+          type: string
+        style:
+          type: string
+    Card:
+      type: object
+      required:
+        - category
+        - text
+      properties:
+        category:
+          type: string
+        text:
+          type: string
+    Action:
+      type: object
+      required:
+        - text
+        - completed
+      properties:
+        text:
+          type: string
+        completed:
+          type: boolean
+    ExportResult:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+    Error:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+        message:
+          type: string
