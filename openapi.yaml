@@ -73,35 +73,6 @@ paths:
           $ref: "#/components/responses/InvalidRequest"
         "404":
           $ref: "#/components/responses/NotFound"
-  /retros/{retroId}/counter:
-    get:
-      operationId: getCounter
-      summary: Get the shared session counter
-      parameters:
-        - $ref: "#/components/parameters/RetroId"
-      responses:
-        "200":
-          description: Current counter value
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Counter"
-        "404":
-          $ref: "#/components/responses/NotFound"
-    post:
-      operationId: incrementCounter
-      summary: Increment the shared session counter
-      parameters:
-        - $ref: "#/components/parameters/RetroId"
-      responses:
-        "200":
-          description: Updated counter value
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Counter"
-        "404":
-          $ref: "#/components/responses/NotFound"
   /retros/{retroId}/export:
     get:
       operationId: getExportData
@@ -257,14 +228,6 @@ components:
       properties:
         id:
           type: string
-    Counter:
-      type: object
-      required:
-        - value
-      properties:
-        value:
-          type: integer
-          minimum: 0
     Session:
       type: object
       required:

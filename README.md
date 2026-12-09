@@ -55,8 +55,6 @@ The API provides:
 - `POST /retros`
 - `POST /retros/{retroId}/cards`
 - `POST /retros/{retroId}/session`
-- `GET /retros/{retroId}/counter`
-- `POST /retros/{retroId}/counter`
 - `GET /retros/{retroId}/export`
 - `POST /retros/{retroId}/export-failure`
 - `POST /retros/{retroId}/export` to trigger the Slack app's private export route

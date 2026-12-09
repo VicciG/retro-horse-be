@@ -37,7 +37,6 @@ const createRetroStore = ({ idFactory = randomUUID, now = () => new Date().toISO
         createdAt: now(),
         cards: [],
         actions: [],
-        counter: 0,
         sessions: [],
         exportFailures: [],
       };
@@ -59,16 +58,6 @@ const createRetroStore = ({ idFactory = randomUUID, now = () => new Date().toISO
 
       retro.cards.push(card);
       return { id: card.id };
-    },
-
-    getCounter(retroId) {
-      return { value: getStoredRetro(retroId).counter };
-    },
-
-    incrementCounter(retroId) {
-      const retro = getStoredRetro(retroId);
-      retro.counter += 1;
-      return { value: retro.counter };
     },
 
     createSession(retroId, input, webBaseUrl) {

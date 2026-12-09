@@ -32,36 +32,19 @@ const createServer = (options = {}) => {
 };
 
 describe('RetroBot backend API', () => {
-  it('shares a counter between reads and increments for one retro', async () => {
+  it('does not expose counter endpoints', async () => {
     const server = createServer();
     await server.listen();
     const port = server.address().port;
 
     try {
-      await request(port, '/retros', {
-        method: 'POST',
-        body: JSON.stringify({
-          teamId: 'T123',
-          channelId: 'C123',
-          canvasId: 'F123',
-          date: '2026-12-18',
-          style: 'liked-learned-lacked',
-          theme: 'christmas',
-          createdBy: 'U123',
-        }),
-      });
+      const getResponse = await request(port, '/retros/retro-1/counter');
+      assert.equal(getResponse.status, 404);
 
-      const initial = await request(port, '/retros/retro-1/counter');
-      assert.deepEqual(await initial.json(), { value: 0 });
-
-      const incremented = await request(port, '/retros/retro-1/counter', {
+      const postResponse = await request(port, '/retros/retro-1/counter', {
         method: 'POST',
       });
-      assert.equal(incremented.status, 200);
-      assert.deepEqual(await incremented.json(), { value: 1 });
-
-      const current = await request(port, '/retros/retro-1/counter');
-      assert.deepEqual(await current.json(), { value: 1 });
+      assert.equal(postResponse.status, 404);
     } finally {
       await server.close();
     }
