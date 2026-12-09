@@ -33,7 +33,8 @@ const createServer = (options = {}) => {
 
 describe('RetroBot backend API', () => {
   it('creates retros, stores anonymous cards, creates sessions, and returns export data', async () => {
-    const server = createServer({ webBaseUrl: 'https://retro.example.test' });
+    const logger = { error: mock.fn(), info: mock.fn() };
+    const server = createServer({ logger, webBaseUrl: 'https://retro.example.test' });
     await server.listen();
     const port = server.address().port;
 
@@ -66,6 +67,10 @@ describe('RetroBot backend API', () => {
 
       assert.equal(cardResponse.status, 201);
       assert.deepEqual(await cardResponse.json(), { id: 'card-2' });
+      assert.equal(
+        logger.info.mock.calls[0].arguments[0],
+        'Stored retro card card-2 for retro retro-1 (category=liked, anonymous=true)',
+      );
 
       const sessionResponse = await request(port, '/retros/retro-1/session', {
         method: 'POST',

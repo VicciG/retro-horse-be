@@ -61,6 +61,9 @@ The API provides:
 
 The complete contract is in [openapi.yaml](./openapi.yaml).
 
+Successful card submissions are logged with the retro ID, card ID, category,
+and anonymous flag. Card text, user IDs, and tokens are not logged.
+
 ## Checks
 
 ```sh
