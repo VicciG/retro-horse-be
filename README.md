@@ -1,6 +1,6 @@
-# RetroBot Backend
+# RetroHorse Backend
 
-This repository contains the backend API for the RetroBot Slack app and
+This repository contains the backend API for the RetroHorse Slack app and
 retrospective web application.
 
 ## Status

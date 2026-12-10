@@ -31,7 +31,7 @@ const createServer = (options = {}) => {
   return server;
 };
 
-describe('RetroBot backend API', () => {
+describe('RetroHorse backend API', () => {
   it('does not expose counter endpoints', async () => {
     const server = createServer();
     await server.listen();
@@ -232,7 +232,7 @@ describe('RetroBot backend API', () => {
     const server = createServer({
       fetchImplementation,
       internalApiToken: 'internal-secret',
-      slackInternalApiBaseUrl: 'http://retrobot:3001',
+      slackInternalApiBaseUrl: 'http://retro-horse:3001',
     });
     await server.listen();
     const port = server.address().port;
@@ -247,7 +247,7 @@ describe('RetroBot backend API', () => {
     }
 
     assert.equal(fetchImplementation.mock.callCount(), 1);
-    assert.equal(calls[0].url, 'http://retrobot:3001/internal/retros/retro-1/export');
+    assert.equal(calls[0].url, 'http://retro-horse:3001/internal/retros/retro-1/export');
     assert.equal(calls[0].options.headers.authorization, 'Bearer internal-secret');
   });
 });

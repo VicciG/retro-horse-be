@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: RetroBot Backend API
+  title: RetroHorse Backend API
   version: 1.0.0
-  description: API used by RetroBot and its retrospective web application.
+  description: API used by RetroHorse and its retrospective web application.
 servers:
   - url: https://your-retro-backend.example.com
 security:
