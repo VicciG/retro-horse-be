@@ -66,6 +66,12 @@ const validateCard = (body) => ({
   anonymous: body.anonymous === true,
 });
 
+const validateAction = (body) => ({
+  category: requireString(body.category, "category"),
+  text: requireString(body.text, "text"),
+  completed: body.completed === true,
+});
+
 const validateSession = (body) => ({
   channelId: requireString(body.channelId, "channelId"),
   userId: requireString(body.userId, "userId"),
@@ -88,7 +94,7 @@ const decodePathValue = (value) => {
 
 const parseRetroRoute = (pathname) => {
   const match = pathname.match(
-    /^\/retros\/([^/]+)(?:\/(cards|session|export|export-failure))?$/,
+    /^\/retros\/([^/]+)(?:\/(cards|actions|session|export|export-failure))?$/,
   );
   if (!match) {
     return undefined;
@@ -251,6 +257,15 @@ const createRetroServer = ({
           `Stored retro card ${result.id} for retro ${route.retroId} (category=${card.category}, anonymous=${card.anonymous}), body=${card.text}`,
         );
         sendJson(response, 201, result);
+        return;
+      }
+
+      if (route.operation === "actions") {
+        sendJson(
+          response,
+          201,
+          store.addAction(route.retroId, validateAction(body)),
+        );
         return;
       }
 

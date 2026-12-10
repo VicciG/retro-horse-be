@@ -5,9 +5,9 @@ retrospective web application.
 
 ## Status
 
-The first implementation uses in-memory storage. All retrospectives and cards
-are lost when the process stops. Use persistent storage before deploying this
-service for production data.
+The first implementation uses in-memory storage. All retrospectives, cards, and
+actions are lost when the process stops. Use persistent storage before
+deploying this service for production data.
 
 ## Requirements
 
@@ -54,6 +54,7 @@ The API provides:
 
 - `POST /retros`
 - `POST /retros/{retroId}/cards`
+- `POST /retros/{retroId}/actions`
 - `POST /retros/{retroId}/session`
 - `GET /retros/{retroId}/export`
 - `POST /retros/{retroId}/export-failure`

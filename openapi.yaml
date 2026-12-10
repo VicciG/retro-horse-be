@@ -73,6 +73,29 @@ paths:
           $ref: "#/components/responses/InvalidRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+  /retros/{retroId}/actions:
+    post:
+      operationId: addAction
+      summary: Add an action to a retrospective
+      parameters:
+        - $ref: "#/components/parameters/RetroId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddActionRequest"
+      responses:
+        "201":
+          description: Action created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedResource"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /retros/{retroId}/export:
     get:
       operationId: getExportData
@@ -201,6 +224,19 @@ components:
           type: boolean
           enum:
             - true
+    AddActionRequest:
+      type: object
+      required:
+        - category
+        - text
+        - completed
+      properties:
+        category:
+          type: string
+        text:
+          type: string
+        completed:
+          type: boolean
     CreateSessionRequest:
       type: object
       required:
@@ -293,9 +329,12 @@ components:
     Action:
       type: object
       required:
+        - category
         - text
         - completed
       properties:
+        category:
+          type: string
         text:
           type: string
         completed:

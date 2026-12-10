@@ -121,6 +121,51 @@ describe('RetroBot backend API', () => {
     }
   });
 
+  it('persists actions in the retrospective export data', async () => {
+    const server = createServer();
+    await server.listen();
+    const port = server.address().port;
+
+    try {
+      await request(port, '/retros', {
+        method: 'POST',
+        body: JSON.stringify({
+          teamId: 'T123',
+          channelId: 'C123',
+          canvasId: 'F123',
+          date: '2026-12-18',
+          style: 'liked-learned-lacked',
+          theme: 'christmas',
+          createdBy: 'U123',
+        }),
+      });
+
+      const actionResponse = await request(port, '/retros/retro-1/actions', {
+        method: 'POST',
+        body: JSON.stringify({
+          category: 'actions-to-take-away',
+          text: 'Keep pairing',
+          completed: false,
+        }),
+      });
+
+      assert.equal(actionResponse.status, 201);
+      assert.deepEqual(await actionResponse.json(), { id: 'action-2' });
+
+      const exportResponse = await request(port, '/retros/retro-1/export');
+
+      assert.deepEqual((await exportResponse.json()).actions, [
+        {
+          category: 'actions-to-take-away',
+          text: 'Keep pairing',
+          completed: false,
+        },
+      ]);
+    } finally {
+      await server.close();
+    }
+  });
+
   it('requires the API token and validates request bodies', async () => {
     const server = createServer();
     await server.listen();

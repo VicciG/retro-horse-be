@@ -60,6 +60,20 @@ const createRetroStore = ({ idFactory = randomUUID, now = () => new Date().toISO
       return { id: card.id };
     },
 
+    addAction(retroId, input) {
+      const retro = getStoredRetro(retroId);
+      const action = {
+        id: `action-${idFactory()}`,
+        category: input.category,
+        text: input.text,
+        completed: input.completed,
+        createdAt: now(),
+      };
+
+      retro.actions.push(action);
+      return { id: action.id };
+    },
+
     createSession(retroId, input, webBaseUrl) {
       const retro = getStoredRetro(retroId);
       const session = {
@@ -87,7 +101,11 @@ const createRetroStore = ({ idFactory = randomUUID, now = () => new Date().toISO
           style: STYLE_LABELS[retro.style] ?? retro.style,
         },
         cards: retro.cards.map(({ category, text }) => ({ category, text })),
-        actions: retro.actions.map(({ text, completed }) => ({ text, completed })),
+        actions: retro.actions.map(({ category, text, completed }) => ({
+          category,
+          text,
+          completed,
+        })),
       };
     },
 
